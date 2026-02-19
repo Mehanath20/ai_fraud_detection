@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI Banking Fraud Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">🏦</span>
+            <span class="nav-title">SecureBank AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Detection</a>
+            <a href="/admin" class="nav-link active">Admin Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="page-header">
+            <h1 class="main-title">
+                <span class="shield-icon">📊</span>
+                Admin Dashboard
+            </h1>
+            <p class="subtitle">Real-time fraud analytics and monitoring</p>
+        </header>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">📈</div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Transactions</div>
+                    <div id="totalTransactions" class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-danger">
+                <div class="stat-icon">🚨</div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Frauds</div>
+                    <div id="totalFrauds" class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <div class="stat-label">Fraud Rate</div>
+                    <div id="fraudRate" class="stat-value">0%</div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-info">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <div class="stat-label">Avg Risk Score</div>
+                    <div id="avgRisk" class="stat-value">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="glass-card chart-card">
+                <div class="card-header">
+                    <h2>📊 Frauds by Scam Type</h2>
+                    <p class="card-subtitle">Distribution of detected fraud categories</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="fraudsByTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card chart-card">
+                <div class="card-header">
+                    <h2>🎯 Risk Distribution</h2>
+                    <p class="card-subtitle">Transaction risk level breakdown</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="riskDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fraud History Table -->
+        <div class="glass-card table-card">
+            <div class="card-header">
+                <h2>🗂️ Fraud Transaction History</h2>
+                <p class="card-subtitle">Recent fraud detections with details</p>
+            </div>
+
+            <div class="table-container">
+                <table class="fraud-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Amount</th>
+                            <th>Location</th>
+                            <th>Scam Type</th>
+                            <th>Risk Score</th>
+                            <th>Action</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fraudTableBody">
+                        <tr>
+                            <td colspan="8" class="loading-cell">
+                                <div class="spinner-large"></div>
+                                <p>Loading fraud data...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let fraudByTypeChart = null;
+        let riskDistributionChart = null;
+
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/analytics');
+                const data = await response.json();
+
+                // Update statistics
+                document.getElementById('totalTransactions').textContent = data.total_transactions.toLocaleString();
+                document.getElementById('totalFrauds').textContent = data.total_frauds.toLocaleString();
+                document.getElementById('fraudRate').textContent = data.fraud_rate + '%';
+                document.getElementById('avgRisk').textContent = data.avg_risk_score;
+
+                // Update fraud by type chart
+                updateFraudByTypeChart(data.fraud_by_type);
+
+                // Update risk distribution chart
+                updateRiskDistributionChart(data.risk_distribution);
+
+                // Update fraud history table
+                updateFraudTable(data.fraud_history);
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function updateFraudByTypeChart(fraudData) {
+            const ctx = document.getElementById('fraudsByTypeChart').getContext('2d');
+
+            const labels = fraudData.map(item => item.scam_type.replace(/_/g, ' '));
+            const counts = fraudData.map(item => item.count);
+
+            // Color scheme for scam types
+            const colors = [
+                '#ef4444', '#f97316', '#f59e0b', '#10b981',
+                '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6'
+            ];
+
+            if (fraudByTypeChart) {
+                fraudByTypeChart.destroy();
+            }
+
+            fraudByTypeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Fraud Count',
+                        data: counts,
+                        backgroundColor: colors,
+                        borderColor: colors,
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 12 }
+                            },
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 11 }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRiskDistributionChart(riskData) {
+            const ctx = document.getElementById('riskDistributionChart').getContext('2d');
+
+            // Ensure proper order: Low, Medium, High
+            const orderedData = {
+                'Low': 0,
+                'Medium': 0,
+                'High': 0
+            };
+
+            riskData.forEach(item => {
+                if (item.category) {
+                    orderedData[item.category] = item.count;
+                }
+            });
+
+            const labels = Object.keys(orderedData);
+            const counts = Object.values(orderedData);
+
+            if (riskDistributionChart) {
+                riskDistributionChart.destroy();
+            }
+
+            riskDistributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: [
+                            '#10b981', // Low - Green
+                            '#f59e0b', // Medium - Orange
+                            '#ef4444'  // High - Red
+                        ],
+                        borderWidth: 3,
+                        borderColor: 'rgba(15, 23, 42, 0.8)',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 13, weight: '500' },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function (context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return ` ${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateFraudTable(fraudHistory) {
+            const tbody = document.getElementById('fraudTableBody');
+
+            if (!fraudHistory || fraudHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="no-data">No fraud transactions found</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = fraudHistory.map(item => {
+                const riskColor = item.risk_score > 70 ? '#ef4444' : item.risk_score > 40 ? '#f59e0b' : '#10b981';
+                const actionColor = {
+                    'ALLOW': '#10b981',
+                    'MONITOR': '#f59e0b',
+                    'FREEZE_ACCOUNT': '#ef4444'
+                }[item.recommended_action] || '#94a3b8';
+
+                return `
+                    <tr class="fraud-row">
+                        <td><strong>#${item.transaction_id}</strong></td>
+                        <td>${item.name}</td>
+                        <td><strong>₹${parseFloat(item.amount).toLocaleString()}</strong></td>
+                        <td>${item.location}</td>
+                        <td>
+                            <span class="scam-badge-small">${item.scam_type.replace(/_/g, ' ')}</span>
+                        </td>
+                        <td>
+                            <div class="risk-bar-container">
+                                <div class="risk-bar" style="width: ${item.risk_score}%; background: ${riskColor}"></div>
+                                <span class="risk-percentage" style="color: ${riskColor}">${item.risk_score}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="action-badge-small" style="background: ${actionColor}20; color: ${actionColor}">
+                                ${item.recommended_action.replace(/_/g, ' ')}
+                            </span>
+                        </td>
+                        <td><small>${new Date(item.transaction_time).toLocaleString()}</small></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Load analytics on page load
+        loadAnalytics();
+
+        // Auto-refresh every 60 seconds
+        setInterval(loadAnalytics, 60000);
+    </script>
+</body>
+
+</html>

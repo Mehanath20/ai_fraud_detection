@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <parameter name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AI Banking Fraud Detection System</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+            rel="stylesheet">
+</head>
+
+<body>
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">🏦</span>
+            <span class="nav-title">SecureBank AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link active">Detection</a>
+            <a href="/admin" class="nav-link">Admin Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="page-header">
+            <h1 class="main-title">
+                <span class="shield-icon">🛡️</span>
+                AI Fraud Detection System
+            </h1>
+            <p class="subtitle">Production-Level Banking Security • Powered by Gemini AI</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Detection Card -->
+            <div class="glass-card detection-card">
+                <div class="card-header">
+                    <h2>🔍 Transaction Analysis</h2>
+                    <p class="card-subtitle">AI-powered fraud detection with risk scoring</p>
+                </div>
+
+                <form id="fraudForm" class="fraud-form">
+                    <div class="form-group">
+                        <label for="user_id">
+                            <span class="label-icon">👤</span>
+                            User ID
+                        </label>
+                        <input type="number" id="user_id" name="user_id" placeholder="Enter user ID" required min="1"
+                            class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">
+                            <span class="label-icon">💰</span>
+                            Transaction Amount (₹)
+                        </label>
+                        <input type="number" id="amount" name="amount" placeholder="Enter amount" required min="0"
+                            step="0.01" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">
+                            <span class="label-icon">📍</span>
+                            Transaction Location
+                        </label>
+                        <input type="text" id="location" name="location" placeholder="E.g., Amazon, UPI Transfer, ATM"
+                            required class="form-input">
+                    </div>
+
+                    <button type="submit" class="btn-analyze" id="submitBtn">
+                        <span class="btn-icon">🔍</span>
+                        <span class="btn-text">Analyze Transaction</span>
+                        <div class="spinner" style="display: none;"></div>
+                    </button>
+                </form>
+
+                <!-- Result Section -->
+                <div id="resultSection" class="result-section" style="display: none;">
+                    <div class="result-divider"></div>
+
+                    <div class="result-header">
+                        <h3>📊 Analysis Result</h3>
+                    </div>
+
+                    <!-- Risk Score Gauge -->
+                    <div class="risk-gauge-container">
+                        <div class="risk-gauge">
+                            <svg viewBox="0 0 200 120" class="gauge-svg">
+                                <path class="gauge-bg" d="M20,100 A80,80 0 0,1 180,100" fill="none" stroke-width="20" />
+                                <path id="gaugeFill" class="gauge-fill" d="M20,100 A80,80 0 0,1 180,100" fill="none"
+                                    stroke-width="20" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                            </svg>
+                            <div class="gauge-center">
+                                <div id="riskScoreText" class="risk-score-text">0</div>
+                                <div class="risk-label">Risk Score</div>
+                            </div>
+                        </div>
+                        <div id="riskCategory" class="risk-category">Low Risk</div>
+                    </div>
+
+                    <!-- Scam Type Badge -->
+                    <div id="scamTypeBadge" class="scam-badge"></div>
+
+                    <!-- AI Reason -->
+                    <div id="aiReason" class="ai-reason"></div>
+
+                    <!-- Recommended Action -->
+                    <div id="actionBadge" class="action-badge"></div>
+
+                    <!-- Transaction Info -->
+                    <div id="transactionInfo" class="transaction-info"></div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="glass-card history-card">
+                <div class="card-header">
+                    <h2>📜 Recent Transactions</h2>
+                    <p class="card-subtitle">Last 10 transaction analyses</p>
+                </div>
+
+                <div id="historyContent" class="history-content">
+                    <div class="loading">
+                        <div class="spinner-large"></div>
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scam Types Info Grid -->
+        <div class="info-section">
+            <h2 class="section-title">⚠️ Scam Types Detection</h2>
+            <div class="scam-types-grid">
+                <div class="scam-card safe">
+                    <div class="scam-icon">✅</div>
+                    <h3>SAFE</h3>
+                    <p>Legitimate transaction</p>
+                </div>
+                <div class="scam-card upi">
+                    <div class="scam-icon">📱</div>
+                    <h3>UPI SCAM</h3>
+                    <p>Fraudulent UPI transfer</p>
+                </div>
+                <div class="scam-card phishing">
+                    <div class="scam-icon">🎣</div>
+                    <h3>PHISHING</h3>
+                    <p>Fake website/email</p>
+                </div>
+                <div class="scam-card card">
+                    <div class="scam-icon">💳</div>
+                    <h3>CARD CLONING</h3>
+                    <p>Duplicate card usage</p>
+                </div>
+                <div class="scam-card account">
+                    <div class="scam-icon">🔐</div>
+                    <h3>ACCOUNT TAKEOVER</h3>
+                    <p>Unauthorized access</p>
+                </div>
+                <div class="scam-card sim">
+                    <div class="scam-icon">📲</div>
+                    <h3>SIM SWAP</h3>
+                    <p>SIM card fraud</p>
+                </div>
+                <div class="scam-card laundering">
+                    <div class="scam-icon">💸</div>
+                    <h3>MONEY LAUNDERING</h3>
+                    <p>Illegal fund transfer</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Freeze Alert Modal -->
+    <div id="freezeModal" class="modal" style="display: none;">
+        <div class="modal-content freeze-alert">
+            <div class="freeze-icon">🚨</div>
+            <h2>Account Freeze Alert</h2>
+            <p>High-risk transaction detected!</p>
+            <p class="freeze-message">This account has been temporarily frozen for security purposes.</p>
+            <button onclick="closeFreezeModal()" class="btn-close-modal">Understood</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('fraudForm');
+        const resultSection = document.getElementById('resultSection');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const spinner = submitBtn.querySelector('.spinner');
+        const freezeModal = document.getElementById('freezeModal');
+
+        // Scam type styling configuration
+        const scamStyles = {
+            'SAFE': { color: '#10b981', icon: '✅', bg: 'rgba(16, 185, 129, 0.1)', text: 'Transaction is Safe' },
+            'UPI_SCAM': { color: '#f59e0b', icon: '📱', bg: 'rgba(245, 158, 11, 0.1)', text: 'UPI Scam Detected' },
+            'PHISHING': { color: '#f97316', icon: '🎣', bg: 'rgba(249, 115, 22, 0.1)', text: 'Phishing Attempt' },
+            'CARD_CLONING': { color: '#ef4444', icon: '💳', bg: 'rgba(239, 68, 68, 0.1)', text: 'Card Cloning Detected' },
+            'ACCOUNT_TAKEOVER': { color: '#dc2626', icon: '🔐', bg: 'rgba(220, 38, 38, 0.1)', text: 'Account Takeover Risk' },
+            'SIM_SWAP': { color: '#b91c1c', icon: '📲', bg: 'rgba(185, 28, 28, 0.1)', text: 'SIM Swap Fraud' },
+            'MONEY_LAUNDERING': { color: '#991b1b', icon: '💸', bg: 'rgba(153, 27, 27, 0.1)', text: 'Money Laundering Suspected' }
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Show loading
+            btnText.textContent = 'Analyzing...';
+            spinner.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            resultSection.style.display = 'none';
+
+            const formData = {
+                user_id: document.getElementById('user_id').value,
+                amount: document.getElementById('amount').value,
+                location: document.getElementById('location').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResult(data);
+                    loadHistory();
+                    form.reset();
+
+                    // Show freeze alert if needed
+                    if (data.freeze_alert) {
+                        setTimeout(() => {
+                            freezeModal.style.display = 'flex';
+                        }, 800);
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                btnText.textContent = 'Analyze Transaction';
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResult(data) {
+            const style = scamStyles[data.scam_type] || scamStyles['SAFE'];
+
+            // Animate risk score gauge
+            const riskScore = data.risk_score;
+            const dashOffset = 251.2 - (251.2 * riskScore / 100);
+            const gaugeFill = document.getElementById('gaugeFill');
+            const riskScoreText = document.getElementById('riskScoreText');
+            const riskCategory = document.getElementById('riskCategory');
+
+            // Set gauge color based on risk
+            let gaugeColor, categoryText;
+            if (riskScore <= 40) {
+                gaugeColor = '#10b981';
+                categoryText = 'Low Risk';
+            } else if (riskScore <= 70) {
+                gaugeColor = '#f59e0b';
+                categoryText = 'Medium Risk';
+            } else {
+                gaugeColor = '#ef4444';
+                categoryText = 'High Risk';
+            }
+
+            gaugeFill.style.stroke = gaugeColor;
+            gaugeFill.style.strokeDashoffset = dashOffset;
+            riskScoreText.textContent = riskScore;
+            riskScoreText.style.color = gaugeColor;
+            riskCategory.textContent = categoryText;
+            riskCategory.style.color = gaugeColor;
+
+            // Scam type badge
+            document.getElementById('scamTypeBadge').innerHTML = `
+                <div class="badge-container" style="background: ${style.bg}; border-left: 4px solid ${style.color};">
+                    <span class="badge-icon">${style.icon}</span>
+                    <div>
+                        <div class="badge-title" style="color: ${style.color}">${style.text}</div>
+                        <div class="badge-subtitle">${data.scam_type.replace(/_/g, ' ')}</div>
+                    </div>
+                </div>
+            `;
+
+            // AI reason
+            document.getElementById('aiReason').innerHTML = `
+                <div class="reason-box">
+                    <div class="reason-label">🤖 AI Analysis</div>
+                    <div class="reason-text">${data.reason}</div>
+                </div>
+            `;
+
+            // Recommended action
+            const actionColors = {
+                'ALLOW': '#10b981',
+                'MONITOR': '#f59e0b',
+                'FREEZE_ACCOUNT': '#ef4444'
+            };
+            const actionIcons = {
+                'ALLOW': '✅',
+                'MONITOR': '⚠️',
+                'FREEZE_ACCOUNT': '🚫'
+            };
+
+            document.getElementById('actionBadge').innerHTML = `
+                <div class="action-container" style="background: ${actionColors[data.recommended_action]}20;">
+                    <span class="action-icon">${actionIcons[data.recommended_action]}</span>
+                    <div>
+                        <div class="action-label">Recommended Action</div>
+                        <div class="action-text" style="color: ${actionColors[data.recommended_action]}">${data.recommended_action.replace(/_/g, ' ')}</div>
+                    </div>
+                </div>
+            `;
+
+            // Transaction info
+            document.getElementById('transactionInfo').innerHTML = `
+                <div class="trans-info">
+                    Transaction ID: <strong>#${data.transaction_id}</strong>
+                </div>
+            `;
+
+            resultSection.style.display = 'block';
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/history');
+                const data = await response.json();
+
+                const historyContent = document.getElementById('historyContent');
+
+                if (data.transactions && data.transactions.length > 0) {
+                    historyContent.innerHTML = data.transactions.map(t => {
+                        const style = scamStyles[t.scam_type] || scamStyles['SAFE'];
+                        const riskColor = t.risk_score > 70 ? '#ef4444' : t.risk_score > 40 ? '#f59e0b' : '#10b981';
+
+                        return `
+                            <div class="history-item">
+                                <div class="history-header">
+                                    <span class="history-id">#${t.transaction_id}</span>
+                                    <span class="history-time">${new Date(t.transaction_time).toLocaleString()}</span>
+                                </div>
+                                <div class="history-body">
+                                    <div class="history-amount">₹${parseFloat(t.amount).toLocaleString()}</div>
+                                    <div class="history-location">${t.location}</div>
+                                </div>
+                                <div class="history-footer">
+                                    <div class="history-badge" style="background: ${style.bg}; color: ${style.color}">
+                                        ${style.icon} ${t.scam_type.replace(/_/g, ' ')}
+                                    </div>
+                                    <div class="history-risk" style="color: ${riskColor}">
+                                        Risk: ${t.risk_score}%
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    historyContent.innerHTML = '<div class="no-history">No transactions yet</div>';
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+                document.getElementById('historyContent').innerHTML =
+                    '<div class="error-history">Failed to load history</div>';
+            }
+        }
+
+        function closeFreezeModal() {
+            freezeModal.style.display = 'none';
+        }
+
+        // Load history on page load
+        loadHistory();
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadHistory, 30000);
+    </script>
+</body>
+
+</html>
